@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工作效率提升工具 (Loading...)</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="game-container">
+        <div class="score-board">摸鱼数: <span id="score">0</span></div>
+        <div class="instruction">按左右键移动，躲避BUG(👾)，收集摸鱼(🐟)</div>
+        <div class="instruction-boss">按 ESC 键开启老板模式 (伪装工作界面)</div>
+        <canvas id="gameCanvas"></canvas>
+        <div id="game-over" class="hidden">
+            <h2>摸鱼被抓了！</h2>
+            <p>最终摸鱼数: <span id="final-score">0</span></p>
+            <button onclick="startGame()">再摸一次</button>
+        </div>
+    </div>
+
+    <!-- 伪装层：老板模式 -->
+    <div id="boss-screen" class="hidden">
+        <div class="terminal">
+            <div class="header">admin@workstation: ~/project/src</div>
+            <div class="content">
+                <p>> compiling project...</p>
+                <p>> [INFO] Building module core...</p>
+                <p>> [WARN] Deprecated method usage in utils.js line 45</p>
+                <p>> [INFO] Optimization level: high</p>
+                <p>> [INFO] 452 files processed.</p>
+                <p>> [INFO] Waiting for database connection...</p>
+                <p class="cursor">_</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
