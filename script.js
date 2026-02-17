@@ -5,6 +5,7 @@ const livesElement = document.getElementById('lives');
 const finalScoreElement = document.getElementById('final-score');
 const gameOverScreen = document.getElementById('game-over');
 const bossScreen = document.getElementById('boss-screen');
+const gameContainer = document.getElementById('game-container');
 
 // Game Config
 const GAME_WIDTH = 400;
@@ -73,14 +74,31 @@ function toggleBossMode() {
 }
 
 function spawnItem() {
-    const type = Math.random() > 0.3 ? 'fish' : 'bug'; // 70% fish, 30% bugs
+    const rand = Math.random();
+    let type, emoji;
+
+    // 60% Fish, 20% Bug, 10% Heart, 10% Bomb
+    if (rand < 0.6) {
+        type = 'fish';
+        emoji = '🐟';
+    } else if (rand < 0.8) {
+        type = 'bug';
+        emoji = '👾';
+    } else if (rand < 0.9) {
+        type = 'heart';
+        emoji = '❤️';
+    } else {
+        type = 'bomb';
+        emoji = '💣';
+    }
+
     const item = {
         x: Math.random() * (GAME_WIDTH - 30),
         y: -30,
         width: 30,
         height: 30,
         type: type,
-        emoji: type === 'fish' ? '🐟' : '👾'
+        emoji: emoji
     };
     items.push(item);
 }
@@ -94,16 +112,19 @@ function update() {
         player.x += player.speed;
     }
 
-    // Difficulty Progression
+    // Difficulty Progression & Background Change
     if (score < 10) {
         itemSpeed = 3;
         spawnRate = 60;
+        gameContainer.className = ''; // Reset
     } else if (score < 20) {
         itemSpeed = 5;
         spawnRate = 45;
+        gameContainer.className = 'level-2'; // Yellow Blink
     } else {
         itemSpeed = 8;
         spawnRate = 30;
+        gameContainer.className = 'level-3'; // Red Blink
     }
 
     // Spawn Items
@@ -127,7 +148,20 @@ function update() {
                 score++;
                 scoreElement.textContent = score;
                 items.splice(i, 1);
+            } else if (items[i].type === 'heart') {
+                lives++;
+                livesElement.textContent = lives;
+                items.splice(i, 1);
+            } else if (items[i].type === 'bomb') {
+                lives--;
+                livesElement.textContent = lives;
+                if (lives <= 0) {
+                    gameOver();
+                    return;
+                }
+                items.splice(i, 1);
             } else {
+                // Bug
                 gameOver();
                 return; // Stop update
             }
@@ -143,6 +177,7 @@ function update() {
                     return;
                 }
             }
+            // Other items (heart, bomb, bug) just disappear if missed
             items.splice(i, 1);
         }
     }
