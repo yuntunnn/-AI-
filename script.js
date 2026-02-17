@@ -1,6 +1,7 @@
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 const scoreElement = document.getElementById('score');
+const livesElement = document.getElementById('lives');
 const finalScoreElement = document.getElementById('final-score');
 const gameOverScreen = document.getElementById('game-over');
 const bossScreen = document.getElementById('boss-screen');
@@ -13,6 +14,7 @@ canvas.height = GAME_HEIGHT;
 
 let gameRunning = false;
 let score = 0;
+let lives = 6;
 let animationId;
 let isBossMode = false;
 
@@ -28,8 +30,8 @@ const player = {
 
 // Items (Fish and Bugs)
 let items = [];
-const itemSpeed = 3;
-const spawnRate = 60; // Frames
+let itemSpeed = 3;
+let spawnRate = 60; // Frames
 let frameCount = 0;
 
 // Inputs
@@ -92,6 +94,18 @@ function update() {
         player.x += player.speed;
     }
 
+    // Difficulty Progression
+    if (score < 10) {
+        itemSpeed = 3;
+        spawnRate = 60;
+    } else if (score < 20) {
+        itemSpeed = 5;
+        spawnRate = 45;
+    } else {
+        itemSpeed = 8;
+        spawnRate = 30;
+    }
+
     // Spawn Items
     frameCount++;
     if (frameCount % spawnRate === 0) {
@@ -120,6 +134,15 @@ function update() {
         } 
         // Remove if off screen
         else if (items[i].y > GAME_HEIGHT) {
+            // If missed a fish, lose a life
+            if (items[i].type === 'fish') {
+                lives--;
+                livesElement.textContent = lives;
+                if (lives <= 0) {
+                    gameOver();
+                    return;
+                }
+            }
             items.splice(i, 1);
         }
     }
@@ -152,9 +175,11 @@ function gameLoop() {
 function startGame() {
     gameRunning = true;
     score = 0;
+    lives = 6;
     frameCount = 0;
     items = [];
     scoreElement.textContent = score;
+    livesElement.textContent = lives;
     gameOverScreen.classList.add('hidden');
     gameLoop();
 }
