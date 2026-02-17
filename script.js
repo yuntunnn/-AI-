@@ -1,8 +1,12 @@
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 const scoreElement = document.getElementById('score');
+const timerElement = document.getElementById('timer');
 const livesElement = document.getElementById('lives');
 const finalScoreElement = document.getElementById('final-score');
+const finalTimeElement = document.getElementById('final-time');
+const bestScoreElement = document.getElementById('best-score');
+const bestTimeElement = document.getElementById('best-time');
 const gameOverScreen = document.getElementById('game-over');
 const bossScreen = document.getElementById('boss-screen');
 const gameContainer = document.getElementById('game-container');
@@ -16,8 +20,21 @@ canvas.height = GAME_HEIGHT;
 let gameRunning = false;
 let score = 0;
 let lives = 6;
+let startTime = 0;
+let currentTime = 0;
 let animationId;
+let timerInterval;
 let isBossMode = false;
+let bestScore = localStorage.getItem('bestScore') || 0;
+let bestTime = localStorage.getItem('bestTime') || 0;
+
+// Initialize Best Records
+updateBestRecordsDisplay();
+
+function updateBestRecordsDisplay() {
+    bestScoreElement.textContent = bestScore;
+    bestTimeElement.textContent = bestTime;
+}
 
 // Player
 const player = {
@@ -61,13 +78,17 @@ function toggleBossMode() {
     isBossMode = !isBossMode;
     if (isBossMode) {
         bossScreen.classList.remove('hidden');
-        // Pause game logic if running, but keep state
         if (gameRunning) {
             cancelAnimationFrame(animationId);
+            // Store pause time
+            this.pauseTime = Date.now();
         }
     } else {
         bossScreen.classList.add('hidden');
         if (gameRunning) {
+            // Adjust start time to account for pause
+            const pauseDuration = Date.now() - this.pauseTime;
+            startTime += pauseDuration;
             gameLoop();
         }
     }
@@ -211,17 +232,54 @@ function startGame() {
     gameRunning = true;
     score = 0;
     lives = 6;
+    currentTime = 0;
     frameCount = 0;
     items = [];
     scoreElement.textContent = score;
     livesElement.textContent = lives;
+    timerElement.textContent = 0;
     gameOverScreen.classList.add('hidden');
+    bossScreen.classList.add('hidden');
+    
+    // Reset background
+    gameContainer.className = '';
+    
+    // Start timer
+    clearInterval(timerInterval);
+    startTime = Date.now();
+    timerInterval = setInterval(() => {
+        if (!gameRunning || isBossMode) return;
+        currentTime = Math.floor((Date.now() - startTime) / 1000);
+        timerElement.textContent = currentTime;
+    }, 1000);
+    
     gameLoop();
 }
 
 function gameOver() {
     gameRunning = false;
+    clearInterval(timerInterval);
     finalScoreElement.textContent = score;
+    finalTimeElement.textContent = currentTime;
+    
+    // Update Best Records independently
+    let currentBestScore = parseInt(localStorage.getItem('bestScore')) || 0;
+    let currentBestTime = parseInt(localStorage.getItem('bestTime')) || 0;
+    
+    if (score > currentBestScore) {
+        currentBestScore = score;
+        localStorage.setItem('bestScore', currentBestScore);
+    }
+    
+    if (currentTime > currentBestTime) {
+        currentBestTime = currentTime;
+        localStorage.setItem('bestTime', currentBestTime);
+    }
+    
+    bestScore = currentBestScore;
+    bestTime = currentBestTime;
+    updateBestRecordsDisplay();
+    
     gameOverScreen.classList.remove('hidden');
     cancelAnimationFrame(animationId);
 }

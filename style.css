@@ -106,19 +106,33 @@ body {
 
 .stat-pill {
     background: rgba(255, 255, 255, 0.85);
-    padding: 8px 15px;
+    padding: 6px 10px;
     border-radius: 20px;
     font-weight: bold;
     color: #333;
     box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-    font-size: 16px;
+    font-size: 14px;
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 3px;
 }
 
 .stat-pill.score { color: #2980b9; }
+.stat-pill.timer { color: #8e44ad; }
 .stat-pill.lives { color: #c0392b; }
+
+.best-records {
+    margin-top: 15px;
+    padding-top: 10px;
+    border-top: 1px dashed #ccc;
+    font-size: 14px;
+    color: #555;
+    text-align: left;
+}
+
+.best-records p {
+    margin: 5px 0;
+}
 
 canvas {
     display: block;

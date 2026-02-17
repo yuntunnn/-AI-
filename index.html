@@ -19,6 +19,7 @@
         <div id="game-container">
             <div class="ui-overlay">
                 <div class="stat-pill score">🐟 摸鱼数: <span id="score">0</span></div>
+                <div class="stat-pill timer">⏱️ 时间: <span id="timer">0</span>s</div>
                 <div class="stat-pill lives">❤️ 生命: <span id="lives">6</span></div>
             </div>
             
@@ -27,7 +28,13 @@
             <div id="game-over" class="hidden">
                 <div class="modal-content">
                     <h2>😭 摸鱼被抓了！</h2>
-                    <p>最终战绩: <span id="final-score">0</span> 条鱼</p>
+                    <p>本次摸鱼: <span id="final-score">0</span> 条</p>
+                    <p>坚持时长: <span id="final-time">0</span> 秒</p>
+                    <div class="best-records">
+                        <p>🏆 最佳纪录</p>
+                        <p>最多摸鱼: <span id="best-score">0</span> 条</p>
+                        <p>最长摸鱼: <span id="best-time">0</span> 秒</p>
+                    </div>
                     <button onclick="startGame()">再来一局</button>
                 </div>
             </div>
